@@ -177,6 +177,11 @@ Testing/
    gcloud auth application-default login
    ```
 
+   The workspace also supports explicit service account JSON path in CLI mode:
+   ```bash
+   python -m src.main --project my-project --credentials-path /path/to/service-account-key.json --config config.yml
+   ```
+
 4. **Verify installation**
    ```bash
    python -m src.main --help

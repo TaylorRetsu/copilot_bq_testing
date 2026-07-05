@@ -247,6 +247,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--report", required=False, help="Optional path to write JSON report output")
     parser.add_argument("--project", required=False, help="Override Google Cloud project for BigQuery client")
     parser.add_argument(
+        "--credentials-path",
+        required=False,
+        help="Path to a Google Cloud service account JSON file for BigQuery authentication",
+    )
+    parser.add_argument(
         "--enable-synthetic",
         action="store_true",
         help="Enable synthetic scenario generation when configured.",
@@ -259,6 +264,7 @@ def interactive_config_loop(
     target_ref: str,
     output_path: str,
     project: Optional[str] = None,
+    credentials_path: Optional[str] = None,
     llm_provider: str = "openai",
     llm_model: str = "gpt-4.1-mini",
     llm_api_key: Optional[str] = None,
@@ -284,7 +290,7 @@ def interactive_config_loop(
     source = TableRef.from_string(source_ref)
     target = TableRef.from_string(target_ref)
     client_project = project or source.project or target.project
-    client = BigQueryClient(project=client_project)
+    client = BigQueryClient(project=client_project, credentials_path=credentials_path)
 
     provider = _build_llm_provider(llm_provider, llm_model, llm_api_key, llm_endpoint)
     builder = InteractiveConfigBuilder(
@@ -395,6 +401,7 @@ def main() -> None:
             target_ref=args.target,
             output_path=args.generate_config,
             project=args.project,
+            credentials_path=args.credentials_path,
             llm_provider=args.llm_provider,
             llm_model=args.llm_model,
             llm_api_key=args.llm_api_key,

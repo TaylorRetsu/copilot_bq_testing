@@ -19,10 +19,16 @@ class BigQueryClient:
     and result aggregation. It handles table reference resolution and query execution.
     """
     
-    def __init__(self, project: Optional[str] = None) -> None:
-        """Initialize BigQuery client with optional project override."""
+    def __init__(self, project: Optional[str] = None, credentials_path: Optional[str] = None) -> None:
+        """Initialize BigQuery client with optional project override and secure credentials."""
         self.project = project
-        self.client = bigquery.Client(project=project)
+        if credentials_path:
+            self.client = bigquery.Client.from_service_account_json(
+                credentials_path,
+                project=project,
+            )
+        else:
+            self.client = bigquery.Client(project=project)
 
     def _resolve_table(self, table_ref: "TableRef") -> bigquery.TableReference:
         """Resolve table reference to BigQuery TableReference, applying project context as needed."""
